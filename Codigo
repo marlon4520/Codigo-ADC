@@ -1,0 +1,51 @@
+#include <WiFi.h>
+ 
+char ssid[] = "Sebas S24 Ultra";        // Nombre Wifi
+char password[] = "Sebas02*";   // Contraseña WiFi
+ 
+String apiKey = "W1R9YE8QK8FZQYWU"; // API Key de ThingSpeak
+const char* server = "api.thingspeak.com";
+ 
+WiFiClient client;
+ 
+int sensorPin = 33; // Pin ADC del ESP32 (Potenciometro)
+ 
+void setup() {
+ 
+  Serial.begin(115200);
+ 
+  WiFi.begin(ssid, password);
+ 
+  Serial.print("Conectando a WiFi");
+ 
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+ 
+  Serial.println("");
+  Serial.println("WiFi conectado");
+}
+ 
+void loop() {
+ 
+  int valorSensor = analogRead(sensorPin);
+ 
+  Serial.print("Valor sensor: ");
+  Serial.println(valorSensor);
+ 
+  if (client.connect(server, 80)) {
+ 
+    String url = "/update?api_key=" + apiKey + "&field1=" + String(valorSensor);
+ 
+    client.print(String("GET ") + url + " HTTP/1.1\r\n" +
+                 "Host: api.thingspeak.com\r\n" +
+                 "Connection: close\r\n\r\n");
+ 
+    Serial.println("Datos enviados a ThingSpeak");
+  }
+ 
+  client.stop();
+ 
+  delay(15000);
+}
